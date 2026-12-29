@@ -1,0 +1,11 @@
+name: agen-pangan
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    mem_limit: 192m
+    ports: ["127.0.0.1:8140:8000"]
+    environment:
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_BASE_URL: "${LLM_BASE_URL:-https://api.inferhub.dev/v1}"
+      LLM_MODEL: "${LLM_MODEL:-ag/gemini-3.8-flash-high}"

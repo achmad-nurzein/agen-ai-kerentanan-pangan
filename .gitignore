@@ -1,0 +1,7 @@
+.venv
+__pycache__
+.pytest_cache
+.env
+data.xlsx
+node_modules
+slides/*.pdf

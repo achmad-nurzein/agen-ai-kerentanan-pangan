@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agen Analisis Kerentanan Pangan</title>
+<style>
+:root{--bg:#fff;--fg:#17202a;--mut:#5b6670;--line:#d9dee3;--acc:#235f95}
+@media(prefers-color-scheme:dark){:root{--bg:#10151a;--fg:#e8edf1;--mut:#9aa7b3;--line:#2a343d;--acc:#6aa9e0}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:12px 20px;font-size:1rem;cursor:pointer}
+button:disabled{opacity:.6}
+pre{white-space:pre-wrap;background:transparent;border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto;font-size:.85rem}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
+.rep h2{font-size:1.1rem;margin:1.2em 0 .3em}.mut{color:var(--mut)}details{margin-top:12px}
+</style></head><body><main>
+<h1>Agen Analisis Kerentanan Pangan</h1>
+<p class="mut">Menganalisis persentase daerah rentan rawan pangan nasional 2018–2025 dan menyusun usulan tindak lanjut.</p>
+<button id="go">Jalankan analisis</button> <span id="st" class="mut" role="status"></span>
+<div id="out" hidden>
+ <p class="mut" id="meta"></p>
+ <div class="rep" id="rep"></div>
+ <h2>Data</h2><table id="tb"></table>
+ <details><summary>Jejak alat (penjelasan: bagaimana angka dihitung)</summary><pre id="tr"></pre></details>
+ <details><summary>Pengetahuan yang disuntikkan</summary><pre id="kb"></pre></details>
+</div>
+<script>
+const $=id=>document.getElementById(id), esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function md(t){return esc(t).split("\n").map(l=>l.startsWith("## ")?"<h2>"+l.slice(3)+"</h2>":l.startsWith("- ")?"<p>• "+l.slice(2)+"</p>":l?"<p>"+l+"</p>":"").join("")}
+$("go").onclick=async()=>{$("go").disabled=true;$("st").textContent="Menganalisis…";
+ try{const r=await (await fetch("api/analyze",{method:"POST"})).json();
+  $("meta").textContent=`Mode: ${r.mode==="llm"?"LLM + alat":"alat + aturan (tanpa LLM)"} · Validasi data: ${r.data_ok?"lolos":"ADA MASALAH"}`+(r.unverified_numbers.length?` · Angka perlu diperiksa: ${r.unverified_numbers.join(", ")}`:"");
+  $("rep").innerHTML=md(r.report);
+  $("tb").innerHTML="<tr><th>Tahun</th><th>Tidak rentan</th><th>Rentan</th><th>% rentan</th></tr>"+r.rows.map(x=>`<tr><td>${x.tahun}</td><td>${x.tidak_rentan}</td><td>${x.rentan}</td><td>${x.persen}%</td></tr>`).join("");
+  $("tr").textContent=JSON.stringify(r.trace,null,1);$("kb").textContent=r.knowledge.map(k=>k.source+": "+k.text).join("\n");
+  $("out").hidden=false;$("st").textContent="";
+ }catch(e){$("st").textContent="Gagal: "+e}finally{$("go").disabled=false}};
+</script></main></body></html>
