@@ -5,3 +5,5 @@ __pycache__
 data.xlsx
 node_modules
 slides/*.pdf
+slides/
+docs/
